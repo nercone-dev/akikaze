@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.9.5,<0.10.0"]
+requires = ["uv_build>=0.9.5,<0.15.0"]
 build-backend = "uv_build"
 
 [project]
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.urls]
-'GitHub' = 'https://github.com/nercone-dev/akikaze/'
+GitHub = 'https://github.com/nercone-dev/akikaze/'
 
 [project.scripts]
 akikaze = "akikaze.cli:main"
