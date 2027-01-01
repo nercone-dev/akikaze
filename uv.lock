@@ -18,7 +18,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "nercone-modern", specifier = ">=7.0.0,<8.0.0" },
+    { name = "nercone-modern", specifier = ">=7.0.0,<9.0.0" },
     { name = "soyokaze", specifier = ">=1.1.0,<2.0.0" },
 ]
 
@@ -57,14 +57,14 @@ wheels = [
 
 [[package]]
 name = "nercone-modern"
-version = "7.0.0"
+version = "8.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "strip-ansi" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/53/6e/dab0548fa4c2cf64209084ecb877652e83a05a6c829c1599931255e39dc1/nercone_modern-7.0.0.tar.gz", hash = "sha256:d05dec731eb515ccf431af6c0deed9c4ee86b4de9120f1249e9990f4358c6c47", size = 17664, upload-time = "2026-12-05T06:12:22.248Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/d2/f77af1f39d32fcebefc4e1e1361e4aa3a10f635dfc6ff437c213c06aae51/nercone_modern-8.0.0.tar.gz", hash = "sha256:8f2f974e569eef8a6a01da05fc0399d3160e4db5e82ce12cd9078d51ef066700", size = 19946, upload-time = "2026-12-07T20:10:06.304Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8d/bd/cda80235097587603264dd291434c81cc86b61b3d4332fe64224c2c13ff5/nercone_modern-7.0.0-py3-none-any.whl", hash = "sha256:d547d2d4b08ec29512bbdd9e0b1b4d0749ef3f862a9468306276f09e7cae67c6", size = 21467, upload-time = "2026-12-05T06:12:21.44Z" },
+    { url = "https://files.pythonhosted.org/packages/36/0f/3cad7bcfe2c973a2e562ae357854c35cc37154f45548b8afc486e5c20654/nercone_modern-8.0.0-py3-none-any.whl", hash = "sha256:70d3cebfc79cc962f06815431bdf5ebd524e9d0ddfef57e42606c3edb879159a", size = 24052, upload-time = "2026-12-07T20:10:05.553Z" },
 ]
 
 [[package]]
