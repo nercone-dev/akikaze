@@ -10,7 +10,7 @@ version = "0.2.0"
 requires-python = ">=3.10"
 dependencies = [
     "soyokaze>=1.1.0,<2.0.0",
-    "nercone-modern>=7.0.0,<8.0.0",
+    "nercone-modern>=7.0.0,<9.0.0",
 ]
 
 [project.urls]
