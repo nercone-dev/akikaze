@@ -81,11 +81,21 @@ not, the methods of every matching route are gathered for `Allow` (RFC 9110
 
 ### Methods are validated, not normalised
 
-Soyokaze knows nine methods and parses names case-sensitively, as RFC 9110
-§9.1 says. Upper-casing `"get"` silently would hide a typo-class mistake, and
-leaving it would make a route that never matches; refusing it with
-`ValueError` is the predictable choice. `GET` routes also take `HEAD`;
+Any token is a method (RFC 9110 §16.1), and Soyokaze serves the ones besides
+its nine as `ExtensionMethod` (since 2.0), so a route may take `"PROPFIND"`.
+Names are case-sensitive (§9.1). Upper-casing `"get"` silently would hide a
+typo-class mistake, and taking it as an extension method would make a route
+that no ordinary client reaches; refusing another spelling of the nine with
+`ValueError` is the predictable choice. *Set aside:* refusing every method
+besides the nine, which would keep an application from serving what Soyokaze
+serves. `GET` routes also take `HEAD`;
 Soyokaze drops the body of a `HEAD` response.
+
+Soyokaze 2.x no longer answers `501` itself for a method it does not know, so
+`dispatch` does, for one that is none of the nine and that no route takes
+(RFC 9110 §9.1: `501` for a method not recognised, `405` for one recognised
+but not allowed). Middleware and the handler of `HTTPException` see it, as
+they see `404`.
 
 ### Sync callables run in a thread
 

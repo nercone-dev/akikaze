@@ -68,13 +68,17 @@ class Route:
     @classmethod
     def method_name(cls, method: Union[soyokaze.Method, str]) -> str:
         """The name of ``method``, raising :class:`ValueError` for a name
-        that is not a method Soyokaze serves. Names are case-sensitive
-        (RFC 9110 §9.1), so ``"get"`` is refused rather than never matched."""
+        that is not a method: any token is one (RFC 9110 §16.1), such as
+        ``"PROPFIND"``. Names are case-sensitive (§9.1), so ``"get"`` is not
+        ``GET``; such a spelling of one of Soyokaze's nine methods is refused
+        rather than never matched."""
         if isinstance(method, soyokaze.Method):
             return method.as_str()
         parsed = soyokaze.Method.parse(method)
         if parsed is None:
             raise ValueError(f"{method!r} is not a method")
+        if isinstance(parsed, soyokaze.ExtensionMethod) and isinstance(soyokaze.Method.parse(method.upper()), soyokaze.Method):
+            raise ValueError(f"{method!r} is not a method; did you mean {method.upper()!r}?")
         return parsed.as_str()
 
     @classmethod
@@ -243,6 +247,13 @@ class Router:
             self.add(route.with_prefix(self.prefix + prefix, extra))
         for websocket_route in router.websocket_routes:
             self.add_websocket_route(websocket_route.with_prefix(self.prefix + prefix, extra))
+
+    def recognises(self, method: Union[soyokaze.Method, soyokaze.ExtensionMethod]) -> bool:
+        """Whether ``method`` is one of Soyokaze's nine or one a route here
+        takes. Any other is answered ``501`` (RFC 9110 §9.1)."""
+        if isinstance(method, soyokaze.Method):
+            return True
+        return any(method.as_str() in route.methods for route in self.routes)
 
     def match(self, method: str, segments: Segments) -> Tuple[Optional[Route], Dict[str, str], FrozenSet[str]]:
         """The route for ``method`` at ``segments`` and its path parameters.

@@ -124,6 +124,8 @@ class Akikaze(Router, soyokaze.Handler):
             if path == "*" and request.method == soyokaze.Method.OPTIONS:
                 # RFC 9110 §9.3.7: OPTIONS * asks about the server, not a resource.
                 return Response(204)
+            if not self.recognises(request.method):
+                raise HTTPException(501)
             segments = PathPattern.split(path)
             if segments is None:
                 raise HTTPException(400, "the path is not valid")

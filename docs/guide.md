@@ -38,8 +38,13 @@ decorator.
 - Methods are written as on the wire: `"POST"`, or `soyokaze.Method.POST`.
   Method names are case-sensitive (RFC 9110 §9.1), so `"post"` raises
   `ValueError` when the route is added rather than never matching.
+- A route may take any other method, such as `"PROPFIND"` (RFC 9110 §16.1),
+  with `app.route(path, methods=[...])`. A name that is no token of at most 32
+  octets raises `ValueError`.
 - A path with no route is answered `404`. A path with routes for other methods
   is answered `405` with an `Allow` field listing them.
+- A method that is not one of the nine and that no route takes is answered
+  `501` (RFC 9110 §9.1), whatever the path.
 
 ### Path templates
 

@@ -79,11 +79,38 @@ class TestDispatch:
         response, _ = Call.run(app, "HEAD", "/")
         assert response.status_code == 200
 
-    @pytest.mark.parametrize("method", ["get", "Post", "BREW", ""])
+    @pytest.mark.parametrize("method", ["get", "Post", "", "GE T", "GET,POST"])
     def test_route_with_a_name_that_is_not_a_method_is_refused(self, method: str) -> None:
         # RFC 9110 §9.1: the method token is case-sensitive, so "get" is not GET.
         with pytest.raises(ValueError):
             Akikaze().route("/", methods=[method])(lambda: None)
+
+    def test_extension_method_is_routed(self) -> None:
+        # RFC 9110 §16.1: methods besides those of §9 are registered, and any token names one.
+        app = Akikaze()
+        app.route("/", methods=["PROPFIND"])(lambda: "found")
+        assert Call.json(app, "PROPFIND", "/") == (200, "found")
+        response, _ = Call.run(app, "GET", "/")
+        assert response.status_code == 405
+
+    @pytest.mark.parametrize("method", ["BREW", "get", "PROPFIND"])
+    @pytest.mark.parametrize("path", ["/", "/no"])
+    def test_unrecognised_method_is_501(self, method: str, path: str) -> None:
+        # RFC 9110 §9.1: an unrecognised or unimplemented method is answered 501.
+        app = Akikaze()
+        app.get("/")(lambda: "got")
+        response, _ = Call.run(app, method, path)
+        assert response.status_code == 501
+
+    def test_method_taken_by_a_route_elsewhere_is_recognised(self) -> None:
+        # RFC 9110 §9.1: 405 is for a recognised method the target does not allow.
+        app = Akikaze()
+        app.get("/")(lambda: "got")
+        app.route("/dav", methods=["PROPFIND"])(lambda: "found")
+        response, _ = Call.run(app, "PROPFIND", "/")
+        assert response.status_code == 405
+        response, _ = Call.run(app, "PROPFIND", "/no")
+        assert response.status_code == 404
 
     def test_method_given_as_soyokaze_method(self) -> None:
         app = Akikaze()

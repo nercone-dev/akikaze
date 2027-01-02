@@ -305,7 +305,7 @@ class TestServing:
             results.append((response.status_code, await response.json()))
             response = await client.send(soyokaze.Request("HEAD", f"http://127.0.0.1:{port}/items/9"))
             results.append((response.status_code, await response.bytes()))
-            async with await client.websocket(f"ws://127.0.0.1:{port}/echo/>") as socket:
+            async with await client.websocket(f"ws://127.0.0.1:{port}/echo/%3E") as socket:
                 await socket.write("hi")
                 results.append(await socket.read())
             response = await client.get(f"http://127.0.0.1:{port}/echo/x")
