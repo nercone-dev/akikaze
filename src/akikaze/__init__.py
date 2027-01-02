@@ -20,14 +20,14 @@ from .app import Akikaze, ExceptionHandler, Lifespan
 from .bind import Bind, Inherited
 from .convert import Converter, Encoder
 from .dependant import Dependant, Field, RequestContext
-from .exceptions import HTTPException, Issue, RequestValidationError, ValidationError, WebSocketException
+from .exceptions import HTTPException, Issue, RequestBodyError, RequestValidationError, ValidationError, WebSocketException
 from .params import Body, Cookie, Depends, Form, Header, Param, Path, Query
 from .pattern import PathPattern
 from .reload import Reloader, Watcher
 from .routing import Route, Router, WebSocketRoute
 from .serving import BindError, Opened, Serving
 from .workers import Workers
-from .types import Handler, Middleware, Request, WebSocketHandler
+from .types import Handler, Middleware, Request, RequestBody, WebSocketHandler
 
 __all__ = [
     "Akikaze", "ExceptionHandler", "Lifespan",
@@ -35,10 +35,10 @@ __all__ = [
     "Reloader", "Watcher", "Workers",
     "Converter", "Encoder",
     "Dependant", "Field", "RequestContext",
-    "HTTPException", "Issue", "RequestValidationError", "ValidationError", "WebSocketException",
+    "HTTPException", "Issue", "RequestBodyError", "RequestValidationError", "ValidationError", "WebSocketException",
     "Body", "Cookie", "Depends", "Form", "Header", "Param", "Path", "Query",
     "PathPattern",
     "Route", "Router", "WebSocketRoute",
-    "Handler", "Middleware", "Request", "WebSocketHandler",
+    "Handler", "Middleware", "Request", "RequestBody", "WebSocketHandler",
     "FileResponse", "FormField", "HTMLResponse", "JSONResponse", "MarkdownResponse", "PlainTextResponse", "RedirectResponse", "Response", "WebSocketConnection",
 ]

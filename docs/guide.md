@@ -193,6 +193,19 @@ their defaults. A form of another media type is answered `415`, one past
 not parse `400`. The size of any body is also bounded by Soyokaze's
 `Limits`.
 
+Reading a body that fails to arrive raises `RequestBodyError`, an
+`HTTPException`: `400` for one framed wrongly or cut short, `408` for one that
+did not arrive in time, `413` for one past the limits. This holds however it is
+read, `request.bytes()`, `text()`, `json()`, `form()` and `chunk()` included.
+
+The Soyokaze error is its `__cause__`, and is no longer what is raised: an
+`except soyokaze.Error` (or `OSError`, or a handler registered for
+`soyokaze.Error`) around reading the body has to name `RequestBodyError`.
+
+Passing `request.body` on, to a request the application sends, is not reading
+it here: a failure then comes from that `send` as a Soyokaze error, answered
+`500` unless caught.
+
 ## Dependencies
 
 ```python

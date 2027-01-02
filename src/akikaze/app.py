@@ -10,7 +10,7 @@ from soyokaze.forwarded import TrustedProxies
 
 from .bind import Bind, Inherited
 from .dependant import RequestContext
-from .exceptions import HTTPException, RequestValidationError, WebSocketException
+from .exceptions import HTTPException, RequestBodyError, RequestValidationError, WebSocketException
 from .params import Depends
 from .pattern import PathPattern
 from .routing import Router
@@ -62,16 +62,31 @@ class Akikaze(Router, soyokaze.Handler):
             return await middleware(request, next_handler)
         return handler
 
+    def answer_body_errors(self, next_handler: Handler) -> Handler:
+        """``next_handler``, with a :class:`RequestBodyError` from it answered
+        by its exception handler. A middleware reads the body outside
+        :meth:`dispatch`, and those around it are still due a response."""
+        async def handler(request: Request) -> Response:
+            try:
+                return await next_handler(request)
+            except RequestBodyError as error:
+                answer = self.find_exception_handler(type(error))
+                if answer is None:
+                    raise
+                return await answer(request, error)
+        return handler
+
     def add_middleware(self, middleware: Middleware) -> Middleware:
         """Runs ``middleware`` around every request.
 
         A middleware is called with the request and ``call_next``, which
         answers it with everything inside; what it returns is the response.
         The middleware added last runs outermost. Exception handlers run
-        inside every middleware, so a middleware sees their responses.
+        inside every middleware, so a middleware sees their responses; so is a
+        :class:`RequestBodyError` from a middleware further in.
         """
         self.middlewares.append(middleware)
-        self.chain = Akikaze.wrap_middleware(middleware, self.chain)
+        self.chain = self.answer_body_errors(Akikaze.wrap_middleware(middleware, self.chain))
         return middleware
 
     def middleware(self, kind: str = "http") -> Callable[[Middleware], Middleware]:

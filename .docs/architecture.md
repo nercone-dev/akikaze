@@ -170,6 +170,22 @@ Dot segments are refused (`400`) in `PathPattern.split`, before and after
 decoding, because `{name:path}` joins decoded segments and `..%2F` would
 otherwise become `../` in the value.
 
+A body that fails to arrive (framed wrongly, cut short, too slow, too large)
+raises a `soyokaze.Error`, which was a 500. `Request.of` therefore wraps a body
+still arriving in `RequestBody`, which raises `RequestBodyError` instead, with
+`413` for `LimitError`, `408` for `TimeoutError` and `400` for the rest. It is
+done where the body is read because only there is the failure known to be the
+client's: the same `ProtocolError` from a request the endpoint sends elsewhere
+must stay a 500, so *set aside:* a default exception handler for
+`soyokaze.Error`. Soyokaze also puts a 400 or 413 in place of a non-error
+response to such a request, but keeps the 500 an exception becomes. A
+middleware runs outside `dispatch`, so each layer of middleware has this one
+error answered around it, and those further out still see a response.
+
+Two cases are left: a body moved onto another request is read by Soyokaze, not
+through `RequestBody`; and over HTTP/3 Soyokaze reports a body past the limit
+as a `StreamError`, so the status in a handler is `400` rather than `413`.
+
 ### `yield` dependencies never suppress
 
 `contextlib`'s managers suppress an exception when the generator catches it

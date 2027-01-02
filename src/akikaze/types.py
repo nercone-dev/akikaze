@@ -1,9 +1,50 @@
+import contextlib
+
 import soyokaze
 from soyokaze import Response, WebSocketConnection
 from soyokaze.forwarded import ForwardedClient, TrustedProxies
-from typing import Any, Awaitable, Callable, ClassVar, Dict, Iterable, Mapping, MutableMapping, Optional, Tuple, Union
+from typing import Any, Awaitable, Callable, ClassVar, Dict, Iterable, Iterator, Mapping, MutableMapping, Optional, Tuple, Union
+
+from .exceptions import RequestBodyError
 
 Scope = MutableMapping[str, Any]
+
+class RequestBody(soyokaze.NativeBody):
+    """A body still arriving from a client, whose failures to arrive are
+    raised as :class:`RequestBodyError`, so they are answered as the client's.
+
+    Only reading it raises that: the same :class:`soyokaze.Error` from
+    anything else, such as a request the application sends, is left as it is.
+    A body that failed once fails the same way when read again.
+    """
+
+    def __init__(self, holder: soyokaze.Message) -> None:
+        super().__init__(holder)
+        self.failure: Optional[Tuple[int, soyokaze.Error]] = None
+
+    @contextlib.contextmanager
+    def reading(self) -> Iterator[None]:
+        """Raises what fails inside as :class:`RequestBodyError`."""
+        if self.failure is None:
+            try:
+                yield
+                return
+            except soyokaze.LimitError as error:
+                self.failure = (413, error)
+            except soyokaze.TimeoutError as error:
+                self.failure = (408, error)
+            except (soyokaze.ProtocolError, soyokaze.ClosedError, soyokaze.StreamError, soyokaze.IOError) as error:
+                self.failure = (400, error)
+        status, cause = self.failure
+        raise RequestBodyError(status) from cause
+
+    async def collect(self) -> bytes:
+        with self.reading():
+            return await super().collect()
+
+    async def read(self) -> Optional[bytes]:
+        with self.reading():
+            return await super().read()
 
 class Request(soyokaze.Request):
     """A :class:`soyokaze.Request` with what Akikaze adds for one request.
@@ -54,11 +95,16 @@ class Request(soyokaze.Request):
     def of(cls, request: soyokaze.Request) -> "Request":
         """``request`` as an Akikaze request, sharing its headers and body.
 
+        A body still arriving becomes a :class:`RequestBody`, in both.
+
         A request that already is one is returned as it is. Nothing is
         copied, so reading the body of either reads the same body.
         """
         if isinstance(request, cls):
             return request
+        body = request.body
+        if isinstance(body, soyokaze.NativeBody) and not isinstance(body, RequestBody) and body.holder is not None:
+            request.body = RequestBody(body.holder)
         made = cls(request.method, request.target, body=request.body, version=request.version, trailers=request.trailers, compression=request.compression)
         made.headers = request.headers
         made.connection_id = request.connection_id

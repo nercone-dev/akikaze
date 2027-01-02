@@ -22,6 +22,16 @@ class HTTPException(Exception):
         self.headers: Dict[str, str] = dict(headers) if headers is not None else {}
         super().__init__(status_code, self.detail)
 
+class RequestBodyError(HTTPException):
+    """The request's body could not be read, because of what the client sent
+    or how it left: ``400`` for a body framed wrongly or cut short, ``408``
+    for one that did not arrive in time, ``413`` for one past the limits.
+
+    Raised by whatever reads the body. The failure Soyokaze reported is its
+    ``__cause__``. It is an :class:`HTTPException`, answered by the handler of
+    that unless one is registered for this class.
+    """
+
 class WebSocketException(Exception):
     """Ends a WebSocket by closing it with ``code`` and ``reason``.
 
